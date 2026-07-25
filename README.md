@@ -1,55 +1,96 @@
-#  Intelligent Task Manager (CLI)
+# Smart Task Manager
 
-A **command-line task manager** written in Python that lets you add, view, search, and manage tasks with **due dates, sorting, and colorful visual indicators**.  
-Tasks are saved to a JSON file so your list is always there when you return.
+A modular Python command-line task manager that goes beyond a traditional to-do list by supporting recurring tasks, rule-based recommendations, completion history, and productivity statistics.
 
----
+## Overview
 
-## 📸 Screenshots
+The Smart Task Manager is a command-line productivity application built in Python. Users can create and organise tasks, assign due dates and categories, manage recurring tasks, and view personalised recommendations based on their task history. The application also tracks completion history and provides productivity statistics, helping users better understand and maintain their habits over time.
 
-### Main Menu
-![Main Menu Screenshot](https://github.com/user-attachments/assets/daf61325-3e5d-4f04-82f1-b59b3467b52c)
+## Features
 
-### Viewing Tasks (with colors)
-![View Tasks Screenshot](https://github.com/user-attachments/assets/3f89b04d-200e-4e1b-af12-fa431f90e6da)
+- Create, search, and delete tasks with due dates and categories.
+- Support for recurring tasks with user-defined target completion intervals.
+- Automatic recurring task reset when the next completion is due.
+- Rule-based task recommendations based on recurring task history.
+- Completion history tracking for both one-time and recurring tasks.
+- Productivity statistics, including category breakdowns and completion activity.
+- Persistent local task storage using JSON.
+- Modular architecture with separate services for storage, task management, recommendations, and statistics.
 
----
+## Architecture
 
-##  Features
+The project follows a modular architecture, with each module responsible for a specific part of the application.
 
-- **Add Tasks** — with optional due dates in `YYYY-MM-DD` format
-- **View Tasks** — sorted by due date, completed tasks pushed to the bottom
-- **Mark Tasks as Done** — ✅ in green
-- **Delete Tasks** — remove unwanted tasks
-- **Search by Keyword** — highlights matches in yellow
-- **Color Coding**:
-  - 🟢 Green ✅ — Completed tasks
-  - 🔴 Red ❌ — Incomplete tasks
-  - 🟡 Yellow — Due today/tomorrow/upcoming
-  - 🔴 Red text — Overdue tasks
-- **Persistent Storage** — tasks saved in `tasks.json`
+```text
+src/
+├── task_manager.py            # CLI interface and application entry point
+├── task_service.py            # Core task and recurring-task logic
+├── recommendation_service.py  # Rule-based recommendation logic
+├── statistics_service.py      # Productivity statistics
+├── storage.py                 # JSON data persistence
+└── constants.py               # Shared constants
+```
 
----
+This separation of responsibilities keeps the codebase easier to understand, test, and extend without placing all of the application logic in one file.
 
-##  Built With
+This separation of responsibilities keeps the codebase maintainable and makes it easier to extend individual parts of the application without affecting the rest of the system.
 
-- **Python 3**
-- **colorama** — for colorful output
-- **datetime** — for date handling
-- **json** — for lightweight file storage
+## Installation
 
----
-
-##  Installation
-
-Make sure you have **Python 3.10+** installed.
+1. Clone the repository.
 
 ```bash
-# Clone the repository
-git clone https://github.com/FarisDounnasr/Task-Manager.git
-cd Task-Manager
+git clone <repository-url>
+```
 
-# Install dependencies
+2. Navigate to the project directory.
+
+```bash
+cd task-manager-repo
+```
+
+3. Install the project dependencies.
+
+```bash
 pip install -r requirements.txt
+```
 
+4. Run the application.
+
+```bash
+python src/task_manager.py
+```
+
+## Usage
+
+After launching the application, users can create and manage tasks through an interactive command-line menu. Tasks are assigned due dates and categories, and can be marked as completed or deleted when no longer needed.
+
+Recurring tasks automatically become active again once their target completion interval has passed. The application also provides task recommendations, completion history, and productivity statistics to help users maintain consistent habits over time.
+
+## Technologies Used
+
+- **Python** – Core programming language.
+- **Colorama** – Terminal text formatting and coloured output.
+- **JSON** – Persistent local storage for task data.
+- **Git & GitHub** – Version control and project management.
+
+## Design Reasoning
+
+The project was designed with a modular architecture to separate responsibilities across multiple files rather than placing all functionality in a single script. This improves readability, maintainability, and makes future enhancements easier to implement.
+
+Business logic for task management, recommendations, statistics, and data persistence is isolated into dedicated service modules, while the main application focuses on user interaction and coordinating these components. This structure reduces coupling between different parts of the application and keeps each module focused on a specific responsibility.
+
+The recommendation system was also designed as an independent component, making it possible to extend or replace its underlying logic in the future without requiring changes to the rest of the application.
+
+## What I Learned
+
+Developing this project strengthened both my technical skills and my understanding of software design. It gave me practical experience applying JSON for persistent local data storage, `datetime` for handling due dates and recurring task intervals, and Colorama for improving the readability of terminal output.
+
+The project also gave me experience designing rule-based recommendation logic, calculating productivity statistics from stored task data, and tracking completion history for both one-time and recurring tasks. Structuring the application into separate modules helped reinforce my understanding of designing software by giving different parts of an application distinct responsibilities. It also demonstrated how separate modules can communicate effectively while remaining easier to maintain and extend than a single file containing all of the application's functionality.
+
+The project also reinforced the importance of incremental development, testing changes as they were introduced, and using Git to track the evolution of the codebase through focused, meaningful commits.
+
+## License
+
+This project is licensed under the MIT License. See the `LICENSE` file for more information.
 
