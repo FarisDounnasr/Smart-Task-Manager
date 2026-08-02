@@ -17,6 +17,28 @@ The Smart Task Manager is a command-line productivity application built in Pytho
 - Persistent local task storage using JSON.
 - Modular architecture with separate services for storage, task management, recommendations, and statistics.
 
+## Screenshots
+
+### Main Menu
+
+![Main Menu](screenshots/main-menu.jpeg)
+
+### Task List and Recommendations
+
+![Task List and Recommendations](screenshots/view-tasks.jpeg)
+
+### Adding a Task
+
+![Adding a Task](screenshots/add-task.jpeg)
+
+### Statistics
+
+![Statistics](screenshots/statistics.jpeg)
+
+### Completion History
+
+![Completion History](screenshots/completion-history.jpeg)
+
 ## Architecture
 
 The project follows a modular architecture, with each module responsible for a specific part of the application.
