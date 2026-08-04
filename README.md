@@ -55,8 +55,6 @@ src/
 
 This separation of responsibilities keeps the codebase easier to understand, test, and extend without placing all of the application logic in one file.
 
-This separation of responsibilities keeps the codebase maintainable and makes it easier to extend individual parts of the application without affecting the rest of the system.
-
 ## Installation
 
 1. Clone the repository.
