@@ -10,8 +10,12 @@ def get_statistics(tasks):
 
     for task in tasks:
         category = task.get("category") or "Uncategorized"
-        completions = len(task.get("completed_dates", []))
-
+        if task.get("is_recurring"):
+            completions = len(task.get("completed_dates", []))
+        elif task.get("done"):
+            completions = 1
+        else:
+            completions = 0
         total_completions += completions
         category_counts[category] = category_counts.get(category, 0) + completions
 

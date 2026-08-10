@@ -1,5 +1,8 @@
 from datetime import datetime
+
 from colorama import Fore, Style
+
+from constants import DATE_FORMAT
 
 def get_due_text(task):
     if task.get("done"):
@@ -11,7 +14,7 @@ def get_due_text(task):
         return "no due date"
 
     try:
-        due_date = datetime.strptime(due_str, "%Y-%m-%d").date()
+        due_date = datetime.strptime(due_str, DATE_FORMAT).date()
         today = datetime.today().date()
         days_left = (due_date - today).days
 
@@ -35,9 +38,9 @@ def get_status_text(task):
     return f"{Fore.RED}❌{Style.RESET_ALL}"
 
 
-def display_task(task, index, title_display=None):
+def display_task(task, index, display_title=None):
     status = get_status_text(task)
-    title = title_display if title_display is not None else task["title"]
+    title = display_title if display_title is not None else task["title"]
     due_text = get_due_text(task)
     category = task.get("category")
 
@@ -66,7 +69,7 @@ def update_recurring_tasks(tasks):
             continue
 
         try:
-            last_completed_date = datetime.strptime(last_completed, "%Y-%m-%d").date()
+            last_completed_date = datetime.strptime(last_completed, DATE_FORMAT).date()
         except ValueError:
             continue
 

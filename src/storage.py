@@ -1,12 +1,18 @@
 import json
-import os
+from pathlib import Path
 
-def save_tasks(tasks):
-    with open('tasks.json', 'w') as f:
-        json.dump(tasks, f)
+
+TASKS_FILE = Path(__file__).resolve().parent / "tasks.json"
+
 
 def load_tasks():
-    if os.path.exists('tasks.json'):
-        with open('tasks.json', 'r') as f:
-            return json.load(f)
+    if TASKS_FILE.exists():
+        with TASKS_FILE.open("r", encoding="utf-8") as file:
+            return json.load(file)
+
     return []
+
+
+def save_tasks(tasks):
+    with TASKS_FILE.open("w", encoding="utf-8") as file:
+        json.dump(tasks, file)
