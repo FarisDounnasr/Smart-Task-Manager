@@ -48,7 +48,7 @@ def test_completed_recurring_task_not_recommended(
 
 def test_non_recurring_tasks_not_recommended(fixed_date, sample_tasks):
     # Arrange
-    tasks = [task for task in sample_tasks if not task["is_recurring"]]
+    tasks = [task for task in sample_tasks if not task.is_recurring]
     original_tasks = deepcopy(tasks)
 
     # Act
@@ -80,7 +80,7 @@ def test_recommendation_reason_with_history_only(
 ):
     # Arrange
     task = sample_tasks[3]
-    task["target_interval_days"] = None
+    task.target_interval_days = None
 
     expected_reason = "Last completed 2 day(s) ago."
 
@@ -95,8 +95,7 @@ def test_recommendation_reason_with_interval_only(
 ):
     # Arrange
     task = sample_tasks[3]
-    task["completed_dates"] = []
-    task["last_completed_date"] = None
+    task.completed_dates = []
 
     expected_reason = "Target interval is every 2 day(s)."
 
@@ -111,9 +110,8 @@ def test_recommendation_reason_without_history_or_interval(
 ):
     # Arrange
     task = sample_tasks[3]
-    task["completed_dates"] = []
-    task["last_completed_date"] = None
-    task["target_interval_days"] = None
+    task.completed_dates = []
+    task.target_interval_days = None
 
     expected_reason = "This recurring task has not been completed yet."
 
@@ -126,7 +124,7 @@ def test_recommendation_reason_without_history_or_interval(
 def test_multiple_eligible_tasks_recommended(fixed_date, sample_tasks):
     # Arrange
     tasks = sample_tasks
-    tasks[2]["done"] = False
+    tasks[2].done = False
     original_tasks = deepcopy(tasks)
 
     # Act
@@ -159,7 +157,7 @@ def test_recommendation_with_invalid_completion_date(
 ):
     # Arrange
     tasks = [sample_tasks[3]]
-    tasks[0]["last_completed_date"] = "invalid-date"
+    tasks[0].completed_dates = ["invalid-date"]
     original_tasks = deepcopy(tasks)
 
     # Act and Assert

@@ -1,5 +1,9 @@
 from datetime import datetime
 from copy import deepcopy
+from dataclasses import replace
+from uuid import UUID
+
+from task_model import Task
 
 import pytest
 import task_service
@@ -19,36 +23,36 @@ def test_recurring_task_reactivates_on_interval(fixed_date, sample_tasks):
     # Arrange
     tasks = sample_tasks
     expected_tasks = deepcopy(tasks)
-    expected_tasks[2]["done"] = False
+    expected_tasks[2].done = False
 
     # Act
     updated = task_service.update_recurring_tasks(tasks)
 
     # Assert
     assert updated is True
-    assert tasks[2]["done"] is False
+    assert tasks[2].done is False
     assert tasks == expected_tasks
 
 def test_recurring_task_reactivates_after_interval(fixed_date, sample_tasks):
     # Arrange
     tasks = sample_tasks
-    tasks[2]["target_interval_days"] = 2
+    tasks[2].target_interval_days = 2
 
     expected_tasks = deepcopy(tasks)
-    expected_tasks[2]["done"] = False
+    expected_tasks[2].done = False
 
     # Act
     updated = task_service.update_recurring_tasks(tasks)
 
     # Assert
     assert updated is True
-    assert tasks[2]["done"] is False
+    assert tasks[2].done is False
     assert tasks == expected_tasks
 
 def test_recurring_task_remains_done_before_interval(fixed_date, sample_tasks):
     # Arrange
     tasks = sample_tasks
-    tasks[2]["target_interval_days"] = 4
+    tasks[2].target_interval_days = 4
     original_tasks = deepcopy(tasks)
 
     # Act
@@ -56,12 +60,12 @@ def test_recurring_task_remains_done_before_interval(fixed_date, sample_tasks):
 
     # Assert
     assert updated is False
-    assert tasks[2]["done"] is True
+    assert tasks[2].done is True
     assert tasks == original_tasks
 
 def test_non_recurring_tasks_remain_unchanged(fixed_date, sample_tasks):
     # Arrange
-    tasks = [task for task in sample_tasks if not task["is_recurring"]]
+    tasks = [task for task in sample_tasks if not task.is_recurring]
     original_tasks = deepcopy(tasks)
 
     # Act
@@ -70,7 +74,7 @@ def test_non_recurring_tasks_remain_unchanged(fixed_date, sample_tasks):
     # Assert
     assert updated is False
     assert tasks == original_tasks
-    assert tasks[1]["done"] is True
+    assert tasks[1].done is True
 
 def test_active_recurring_task_remains_unchanged(fixed_date, sample_tasks):
     # Arrange
@@ -82,7 +86,7 @@ def test_active_recurring_task_remains_unchanged(fixed_date, sample_tasks):
 
     # Assert
     assert updated is False
-    assert tasks[0]["done"] is False
+    assert tasks[0].done is False
     assert tasks == original_tasks
 
 @pytest.mark.parametrize("interval", [None, 0, -3, "3", 2.5])
@@ -91,7 +95,7 @@ def test_recurring_task_with_invalid_interval(
 ):
     # Arrange
     tasks = [sample_tasks[2]]
-    tasks[0]["target_interval_days"] = interval
+    tasks[0].target_interval_days = interval
     original_tasks = deepcopy(tasks)
 
     # Act
@@ -99,7 +103,7 @@ def test_recurring_task_with_invalid_interval(
 
     # Assert
     assert updated is False
-    assert tasks[0]["done"] is True
+    assert tasks[0].done is True
     assert tasks == original_tasks
 
 @pytest.mark.parametrize(
@@ -111,7 +115,7 @@ def test_recurring_task_with_invalid_last_completion(
 ):
     # Arrange
     tasks = [sample_tasks[2]]
-    tasks[0]["last_completed_date"] = last_completed
+    tasks[0].completed_dates = [] if last_completed is None else [last_completed]
     original_tasks = deepcopy(tasks)
 
     # Act
@@ -119,7 +123,7 @@ def test_recurring_task_with_invalid_last_completion(
 
     # Assert
     assert updated is False
-    assert tasks[0]["done"] is True
+    assert tasks[0].done is True
     assert tasks == original_tasks
 
 def test_update_recurring_tasks_with_empty_list(fixed_date):
@@ -142,8 +146,11 @@ def test_create_task_constructs_independent_task_data(
     task = task_service.create_task(
         "Exercise", "2027-01-20", "Health", is_recurring, interval
     )
-    assert task == {
+    assert isinstance(task, Task)
+    assert UUID(task.id).version == 4
+    assert task.to_record() == {
         "title": "Exercise",
+        "id": task.id,
         "done": False,
         "due_date": "2027-01-20",
         "category": "Health",
@@ -157,8 +164,8 @@ def test_create_task_constructs_independent_task_data(
     second_task = task_service.create_task(
         "Exercise", "2027-01-20", "Health", is_recurring, interval
     )
-    task["completed_dates"].append("2027-01-18")
-    assert second_task["completed_dates"] == []
+    task.completed_dates.append("2027-01-18")
+    assert second_task.completed_dates == []
 
 
 def test_create_task_rejects_invalid_date():
@@ -176,8 +183,8 @@ def test_get_active_tasks_preserves_original_indices(sample_tasks):
 
 def test_complete_one_time_task(fixed_date, sample_task):
     expected_task = deepcopy(sample_task)
-    expected_task["done"] = True
-    expected_task["completed_dates"] = ["2027-01-18"]
+    expected_task.done = True
+    expected_task.completed_dates = ["2027-01-18"]
 
     assert task_service.complete_task(sample_task) is True
     assert sample_task == expected_task
@@ -186,9 +193,8 @@ def test_complete_one_time_task(fixed_date, sample_task):
 def test_complete_recurring_task(fixed_date, sample_tasks):
     task = sample_tasks[3]
     expected_task = deepcopy(task)
-    expected_task["done"] = True
-    expected_task["completed_dates"].append("2027-01-18")
-    expected_task["last_completed_date"] = "2027-01-18"
+    expected_task.done = True
+    expected_task.completed_dates.append("2027-01-18")
 
     assert task_service.complete_task(task) is True
     assert task == expected_task
@@ -201,10 +207,10 @@ def test_complete_already_done_task_does_not_duplicate_history(sample_tasks):
     assert task == original_task
 
 
-def test_complete_task_without_history_initialises_history(fixed_date, sample_task):
-    del sample_task["completed_dates"]
+def test_complete_task_with_empty_history_records_completion(fixed_date, sample_task):
+    assert sample_task.completed_dates == []
     assert task_service.complete_task(sample_task) is True
-    assert sample_task["completed_dates"] == ["2027-01-18"]
+    assert sample_task.completed_dates == ["2027-01-18"]
 
 
 def test_remove_task_returns_removed_task(sample_tasks):
@@ -247,7 +253,7 @@ def test_get_completion_history_returns_newest_record_first(sample_tasks):
     histories = task_service.get_completion_history(sample_tasks)
 
     assert histories == [
-        (task, list(reversed(task["completed_dates"])))
+        (task, list(reversed(task.completed_dates)))
         for task in sample_tasks[1:]
     ]
     assert sample_tasks == original_tasks
@@ -258,10 +264,9 @@ def test_get_completion_history_without_completions(sample_task):
 
 
 def test_sort_tasks_places_undated_and_invalid_due_dates_last(sample_task):
-    missing_due = {**sample_task, "title": "Undated"}
-    del missing_due["due_date"]
-    invalid_due = {**sample_task, "title": "Invalid", "due_date": "not-a-date"}
-    completed = {**sample_task, "title": "Completed", "done": True}
+    missing_due = replace(sample_task, title="Undated", due_date="N/A")
+    invalid_due = replace(sample_task, title="Invalid", due_date="not-a-date")
+    completed = replace(sample_task, title="Completed", done=True)
     tasks = [missing_due, completed, invalid_due, sample_task]
 
     assert task_service.sort_tasks(tasks) == [

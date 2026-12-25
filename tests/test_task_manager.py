@@ -35,14 +35,14 @@ def test_add_valid_task(isolated_storage, monkeypatch):
 
     # Assert
     assert len(tasks) == 1
-    assert tasks[0]["title"] == "Read a book"
-    assert tasks[0]["due_date"] == "2027-01-10"
-    assert tasks[0]["category"] == "Personal"
-    assert tasks[0]["done"] is False
-    assert tasks[0]["is_recurring"] is False
-    assert tasks[0]["target_interval_days"] is None
-    assert tasks[0]["completed_dates"] == []
-    assert tasks[0]["last_completed_date"] is None
+    assert tasks[0].title == "Read a book"
+    assert tasks[0].due_date == "2027-01-10"
+    assert tasks[0].category == "Personal"
+    assert tasks[0].done is False
+    assert tasks[0].is_recurring is False
+    assert tasks[0].target_interval_days is None
+    assert tasks[0].completed_dates == []
+    assert tasks[0].last_completed_date is None
 
     saved_tasks = storage.load_tasks()
     assert saved_tasks == tasks
@@ -81,14 +81,14 @@ def test_add_recurring_task(isolated_storage, monkeypatch):
 
     # Assert
     assert len(tasks) == 1
-    assert tasks[0]["title"] == "Exercise"
-    assert tasks[0]["due_date"] == "2027-01-15"
-    assert tasks[0]["category"] == "Health"
-    assert tasks[0]["done"] is False
-    assert tasks[0]["is_recurring"] is True
-    assert tasks[0]["target_interval_days"] == 3
-    assert tasks[0]["completed_dates"] == []
-    assert tasks[0]["last_completed_date"] is None
+    assert tasks[0].title == "Exercise"
+    assert tasks[0].due_date == "2027-01-15"
+    assert tasks[0].category == "Health"
+    assert tasks[0].done is False
+    assert tasks[0].is_recurring is True
+    assert tasks[0].target_interval_days == 3
+    assert tasks[0].completed_dates == []
+    assert tasks[0].last_completed_date is None
 
     saved_tasks = storage.load_tasks()
     assert saved_tasks == tasks
@@ -109,10 +109,10 @@ def test_mark_task_as_done(
     task_manager.mark_task_done(tasks)  # Mark the first task as done
 
     # Assert
-    assert tasks[0]["done"] is True
+    assert tasks[0].done is True
     assert len(tasks) == 1
-    assert tasks[0]["completed_dates"] == [expected_date]
-    assert tasks[0]["last_completed_date"] is None
+    assert tasks[0].completed_dates == [expected_date]
+    assert tasks[0].last_completed_date == expected_date
     saved_tasks = storage.load_tasks()
     assert saved_tasks == tasks
 
@@ -128,7 +128,7 @@ def test_mark_recurring_task_as_done(
     responses = iter(["2"])  # User selects the second active task to mark as done
     monkeypatch.setattr("builtins.input", lambda _: next(responses))
     expected_date = fixed_completion_date
-    original_history = tasks[3]["completed_dates"].copy()  # Copy the original completed dates
+    original_history = tasks[3].completed_dates.copy()  # Copy the original completed dates
     original_tasks = deepcopy(tasks)  # Deep copy of the original tasks for comparison
 
     # Act
@@ -136,9 +136,9 @@ def test_mark_recurring_task_as_done(
 
     # Assert
     assert len(tasks) == 4
-    assert tasks[3]["done"] is True
-    assert tasks[3]["completed_dates"] == original_history + [expected_date]
-    assert tasks[3]["last_completed_date"] == expected_date
+    assert tasks[3].done is True
+    assert tasks[3].completed_dates == original_history + [expected_date]
+    assert tasks[3].last_completed_date == expected_date
     assert tasks[:3] == original_tasks[:3]
     assert storage.load_tasks() == tasks
 
@@ -157,7 +157,7 @@ def test_delete_task(isolated_storage, monkeypatch, sample_tasks):
 
     # Assert
     assert len(tasks) == 3  # Ensure one task was deleted
-    assert all(task["title"] != "Finish assignment" for task in tasks)  # Ensure the deleted task is gone
+    assert all(task.title != "Finish assignment" for task in tasks)  # Ensure the deleted task is gone
     assert tasks == original_tasks[:1] + original_tasks[2:]
     saved_tasks = storage.load_tasks()
     assert saved_tasks == tasks
@@ -221,7 +221,7 @@ def test_sort_tasks(sample_tasks):
 
     # Assert
     assert len(sorted_tasks) == 4
-    assert [task["title"] for task in sorted_tasks] == expected_titles
+    assert [task.title for task in sorted_tasks] == expected_titles
     assert tasks == original_tasks
 
 @pytest.mark.parametrize(
@@ -307,7 +307,7 @@ def test_main_persists_recurring_reactivation(
 
     storage.save_tasks(sample_tasks)
     expected_tasks = deepcopy(sample_tasks)
-    expected_tasks[2]["done"] = False
+    expected_tasks[2].done = False
 
     monkeypatch.setattr("builtins.input", lambda _: "7")
     monkeypatch.setattr(task_manager, "init", lambda **kwargs: None)

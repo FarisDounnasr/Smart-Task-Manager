@@ -27,12 +27,12 @@ def fixed_date(monkeypatch):
     ],
 )
 def test_get_due_text_preserves_existing_display(fixed_date, sample_task, due_date, expected):
-    sample_task["due_date"] = due_date
+    sample_task.due_date = due_date
     assert task_display.get_due_text(sample_task) == expected
 
 
 def test_display_task_prints_title_and_category(fixed_date, sample_task, capsys):
-    sample_task["due_date"] = "2027-01-25"
+    sample_task.due_date = "2027-01-25"
 
     task_display.display_task(sample_task, 0)
 

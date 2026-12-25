@@ -19,11 +19,8 @@ The tests will be updated when the corresponding defects are fixed.
 
 | ID | Issue | Target Stage |
 |---|---|---|
-| TECH-003 | Tasks do not have permanent unique identifiers. | 1.4 |
-| TECH-004 | Completion history and last completion dates contain overlapping information. | 1.4 |
 | TECH-005 | Input validation is incomplete, including task titles and recurrence intervals. | 1.5 |
-| TECH-006 | Loaded JSON data is not validated against a task data model. | 1.6 |
-| TECH-007 | File writes are not atomic, creating a risk of data corruption if interrupted. | 1.6 |
+| TECH-006 | Full field-level validation and user-facing storage error handling remain incomplete. Basic record structure and IDs are checked. | 1.6 |
 
 These findings originate from static code review.
 
@@ -33,6 +30,9 @@ These findings originate from static code review.
 |---|---|---|
 | TECH-001 | Task creation, completion, deletion, search, history retrieval, and sorting now use reusable service functions; terminal rendering is in task_display.py. | 1.3 |
 | TECH-002 | Task loading and terminal initialisation now occur only within main(), rather than at import time. Regression tests cover import isolation and startup. | 1.3 |
+| TECH-003 | Tasks use UUIDs that persist across saves and reloads; legacy files are backed up before IDs are assigned. | 1.4 |
+| TECH-004 | Last completion is derived from completion history instead of being independently mutable; JSON preserves the derived field for compatibility. | 1.4 |
+| TECH-007 | Saves write and flush a temporary file before replacing the original. Concurrent writers are not supported. | 1.4 |
 
 ## Functional Limitations
 
@@ -60,7 +60,8 @@ For each issue:
 
 The Stage 1.2 baseline contained 51 passing test cases. The Stage 1.3
 refactoring expanded it to 82 passing test cases, including direct service and
-CLI regression tests.
+CLI regression tests. Stage 1.4 extended the suite with model, migration,
+identity, and storage failure tests (110 passing cases).
 
 Passing baseline tests do not indicate that all known defects
 have been resolved or that the application is free of vulnerabilities.
