@@ -1,9 +1,11 @@
 from datetime import datetime
 
+from task_model import Task
 
-def get_recommendation_reason(task):
-    interval = task.get("target_interval_days")
-    last_completed = task.get("last_completed_date")
+
+def get_recommendation_reason(task: Task) -> str:
+    interval = task.target_interval_days
+    last_completed = task.last_completed_date
 
     if last_completed:
         last_completed_date = datetime.strptime(last_completed, "%Y-%m-%d").date()
@@ -23,14 +25,14 @@ def get_recommendation_reason(task):
     return "This recurring task has not been completed yet."
 
 
-def get_recommended_tasks(tasks):
+def get_recommended_tasks(tasks: list[Task]) -> list[dict]:
     recommendations = []
 
     for task in tasks:
-        if not task.get("is_recurring"):
+        if not task.is_recurring:
             continue
 
-        if task.get("done"):
+        if task.done:
             continue
 
         recommendations.append({

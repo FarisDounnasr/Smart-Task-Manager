@@ -54,7 +54,7 @@ def test_most_active_category(sample_tasks):
 def test_uncategorized_task_statistics(sample_tasks):
     # Arrange
     task = sample_tasks[1]
-    task["category"] = None
+    task.category = None
 
     # Act
     statistics = get_statistics([task])
@@ -68,7 +68,7 @@ def test_uncategorized_task_statistics(sample_tasks):
 def test_shared_category_completion_counts(sample_tasks):
     # Arrange
     tasks = sample_tasks
-    tasks[3]["category"] = "Health"
+    tasks[3].category = "Health"
 
     # Act
     statistics = get_statistics(tasks)

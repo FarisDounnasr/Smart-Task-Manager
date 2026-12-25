@@ -1,18 +1,21 @@
-def get_statistics(tasks):
+from task_model import Task
+
+
+def get_statistics(tasks: list[Task]) -> dict:
     total = len(tasks)
-    completed = sum(1 for task in tasks if task.get("done"))
+    completed = sum(1 for task in tasks if task.done)
     active = total - completed
-    recurring = sum(1 for task in tasks if task.get("is_recurring"))
+    recurring = sum(1 for task in tasks if task.is_recurring)
     one_time = total - recurring
 
     category_counts = {}
     total_completions = 0
 
     for task in tasks:
-        category = task.get("category") or "Uncategorized"
-        if task.get("is_recurring"):
-            completions = len(task.get("completed_dates", []))
-        elif task.get("done"):
+        category = task.category or "Uncategorized"
+        if task.is_recurring:
+            completions = len(task.completed_dates)
+        elif task.done:
             completions = 1
         else:
             completions = 0

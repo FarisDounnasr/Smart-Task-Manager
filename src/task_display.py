@@ -5,13 +5,14 @@ from datetime import datetime
 from colorama import Fore, Style
 
 from constants import DATE_FORMAT
+from task_model import Task
 
 
-def get_due_text(task):
-    if task.get("done"):
+def get_due_text(task: Task) -> str:
+    if task.done:
         return f"{Fore.GREEN}completed{Style.RESET_ALL}"
 
-    due_str = task.get("due_date", "N/A")
+    due_str = task.due_date
 
     if due_str == "N/A":
         return "no due date"
@@ -36,17 +37,17 @@ def get_due_text(task):
         return "invalid date"
 
 
-def get_status_text(task):
-    if task["done"]:
+def get_status_text(task: Task) -> str:
+    if task.done:
         return f"{Fore.GREEN}✅{Style.RESET_ALL}"
     return f"{Fore.RED}❌{Style.RESET_ALL}"
 
 
-def display_task(task, index, display_title=None):
+def display_task(task: Task, index: int, display_title: str | None = None) -> None:
     status = get_status_text(task)
-    title = display_title if display_title is not None else task["title"]
+    title = display_title if display_title is not None else task.title
     due_text = get_due_text(task)
-    category = task.get("category")
+    category = task.category
 
     if category:
         print(f"{index + 1}. {title} [{status}] - {due_text} - {category}")

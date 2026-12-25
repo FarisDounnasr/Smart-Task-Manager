@@ -4,6 +4,7 @@ from recommendation_service import get_recommended_tasks
 from statistics_service import get_statistics
 from storage import load_tasks, save_tasks
 from task_display import display_task
+from task_model import Task
 from task_service import (
     complete_task,
     create_task,
@@ -91,7 +92,7 @@ def choose_category():
     return None
 
 
-def view_all_tasks(tasks):
+def view_all_tasks(tasks: list[Task]) -> None:
     recommendations = get_recommended_tasks(tasks)
 
     if recommendations:
@@ -99,7 +100,7 @@ def view_all_tasks(tasks):
 
         for recommendation in recommendations:
             recommended_task = recommendation["task"]
-            print(f"• {recommended_task['title']}")
+            print(f"• {recommended_task.title}")
             print(f"  Reason: {recommendation['reason']}")
 
         print()
@@ -116,7 +117,7 @@ def view_all_tasks(tasks):
         display_task(task, i)
 
 
-def search_tasks(tasks):
+def search_tasks(tasks: list[Task]) -> None:
     keyword = input("Enter a keyword to search for: ").strip().lower()
 
     matching_tasks = find_matching_tasks(tasks, keyword)
@@ -128,7 +129,7 @@ def search_tasks(tasks):
         print_header("Search Results")
         print(f"Found {len(matching_tasks)} matching task(s):")
         for i, task in matching_tasks:
-            title = task["title"]
+            title = task.title
 
             title_lower = title.lower()
             start = title_lower.find(keyword)
@@ -145,7 +146,7 @@ def search_tasks(tasks):
             display_task(task, i, display_title)
 
 
-def view_statistics(tasks):
+def view_statistics(tasks: list[Task]) -> None:
     task_statistics = get_statistics(tasks)
 
     print_header("Current Task Status")
@@ -186,7 +187,7 @@ def view_statistics(tasks):
             print_labeled_value(f"{category}:", count)
 
 
-def view_menu(tasks):
+def view_menu(tasks: list[Task]) -> None:
     while True:
         print_header("View Options")
         print(f"{VIEW_MENU_ALL_TASKS}. View All Tasks")
@@ -208,7 +209,7 @@ def view_menu(tasks):
             print_error("Please choose a valid option.")
 
 
-def view_completion_history(tasks):
+def view_completion_history(tasks: list[Task]) -> None:
     print_header("Completion History")
 
     histories = get_completion_history(tasks)
@@ -216,7 +217,7 @@ def view_completion_history(tasks):
     for task, history in histories:
         count = len(history)
 
-        title_with_count = f"{task.get('title')} ({count} completion{'s' if count != 1 else ''})"
+        title_with_count = f"{task.title} ({count} completion{'s' if count != 1 else ''})"
         sep_length = max(len(title_with_count), 40)
         separator = "=" * sep_length
 
@@ -232,7 +233,7 @@ def view_completion_history(tasks):
         print("No completion history")
 
 
-def add_task(tasks):
+def add_task(tasks: list[Task]) -> None:
     title = input("Enter task title: ")
     due_date_str = input("Enter due date (YYYY-MM-DD): ")
 
@@ -269,7 +270,7 @@ def add_task(tasks):
     print_success(f"Task '{title}' added with due date {due_date_str}.")
 
 
-def mark_task_done(tasks):
+def mark_task_done(tasks: list[Task]) -> None:
     available_tasks = get_active_tasks(tasks)
 
     if not available_tasks:
@@ -277,7 +278,7 @@ def mark_task_done(tasks):
         return
 
     for display_index, (_, task) in enumerate(available_tasks, start=1):
-        print(f"{display_index}. {task['title']}")
+        print(f"{display_index}. {task.title}")
 
     index = int(input("Enter task number to mark as done: ")) - 1
 
@@ -286,7 +287,7 @@ def mark_task_done(tasks):
         complete_task(task)
         save_tasks(tasks)
 
-        if task.get("is_recurring"):
+        if task.is_recurring:
             print_success("Recurring task marked as completed for now.")
         else:
             print_success("Task marked as done.")
@@ -294,9 +295,9 @@ def mark_task_done(tasks):
         print_error("Please enter a valid task number.")
 
 
-def delete_task(tasks):
+def delete_task(tasks: list[Task]) -> None:
     for i, task in enumerate(tasks):
-        print(f"{i+1}. {task['title']}")
+        print(f"{i+1}. {task.title}")
     index = int(input("Enter task number to delete: ")) - 1
     try:
         removed = remove_task(tasks, index)
@@ -304,7 +305,7 @@ def delete_task(tasks):
         print_error("Please enter a valid task number.")
     else:
         save_tasks(tasks)
-        print_success(f"Deleted task: {removed['title']}")
+        print_success(f"Deleted task: {removed.title}")
 
 
 def main():

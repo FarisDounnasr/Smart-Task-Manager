@@ -1,5 +1,6 @@
 # Local application data
 tasks.json
+tasks.json.*
 
 # Python bytecode and cache
 __pycache__/

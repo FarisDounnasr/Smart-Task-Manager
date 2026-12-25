@@ -47,6 +47,7 @@ The project follows a modular architecture, with each module responsible for a s
 src/
 ├── task_manager.py            # CLI interface and application entry point
 ├── task_service.py            # Core task and recurring-task logic
+├── task_model.py              # Typed task model and JSON conversion
 ├── task_display.py            # Terminal-specific formatting and display
 ├── recommendation_service.py  # Rule-based recommendation logic
 ├── statistics_service.py      # Productivity statistics
@@ -56,7 +57,29 @@ src/
 
 This separation of responsibilities keeps the codebase easier to understand, test, and extend without placing all of the application logic in one file. Core task operations can be called without terminal input, printed output, or persistent storage; the CLI coordinates those operations and saves the results. Application startup loads tasks only when the program is run.
 
+Tasks use a Python dataclass with a persistent UUID. The completion history
+is the source of truth for the last completion date. JSON conversion is
+handled at the storage boundary; service functions operate on Task objects
+rather than raw dictionaries.
+
+### Existing task data
+
+The application still stores a JSON list in `src/tasks.json`. When loading
+an older file, it assigns IDs to tasks that do not have them, retains existing
+IDs, and keeps the original records in a local pre-migration backup
+(`tasks.json.pre-model-*.bak`). The derived last-completion field remains in
+JSON for compatibility with earlier releases. Saves use a temporary file and
+replacement to avoid truncating the previous file if a write fails.
+
+If a file contains conflicting completion dates, duplicate IDs, or unknown
+fields, migration stops without overwriting the source file. Keep the
+original and review the conflicting record. Backups and temporary storage
+files are ignored by Git. Avoid running multiple instances against the same
+task file; concurrent updates are not supported.
+
 ## Installation
+
+Requires Python 3.10 or newer.
 
 1. Clone the repository.
 
