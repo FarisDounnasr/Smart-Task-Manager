@@ -132,3 +132,35 @@ def test_update_recurring_tasks_with_empty_list(fixed_date):
     # Assert
     assert updated is False
     assert tasks == []
+
+@pytest.mark.parametrize(
+    "is_recurring, interval", [(False, None), (True, 3)]
+)
+def test_create_task_constructs_independent_task_data(
+    fixed_date, is_recurring, interval
+):
+    task = task_service.create_task(
+        "Exercise", "2027-01-20", "Health", is_recurring, interval
+    )
+    assert task == {
+        "title": "Exercise",
+        "done": False,
+        "due_date": "2027-01-20",
+        "category": "Health",
+        "is_recurring": is_recurring,
+        "target_interval_days": interval,
+        "created_date": "2027-01-18",
+        "completed_dates": [],
+        "last_completed_date": None,
+    }
+
+    second_task = task_service.create_task(
+        "Exercise", "2027-01-20", "Health", is_recurring, interval
+    )
+    task["completed_dates"].append("2027-01-18")
+    assert second_task["completed_dates"] == []
+
+
+def test_create_task_rejects_invalid_date():
+    with pytest.raises(ValueError):
+        task_service.create_task("Read", "2027-02-30", "Personal", False)

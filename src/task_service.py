@@ -4,6 +4,33 @@ from colorama import Fore, Style
 
 from constants import DATE_FORMAT
 
+def validate_due_date(due_date):
+    """Raise ValueError if the due date cannot be parsed."""
+    datetime.strptime(due_date, DATE_FORMAT).date()
+
+
+def create_task(
+    title, due_date, category, is_recurring, target_interval_days=None,
+    *, created_date=None
+):
+    """Construct a task from supplied values without saving or printing it."""
+    validate_due_date(due_date)
+    if created_date is None:
+        created_date = datetime.today().strftime(DATE_FORMAT)
+
+    return {
+        "title": title,
+        "done": False,
+        "due_date": due_date,
+        "category": category,
+        "is_recurring": is_recurring,
+        "target_interval_days": target_interval_days,
+        "created_date": created_date,
+        "completed_dates": [],
+        "last_completed_date": None,
+    }
+
+
 def get_due_text(task):
     if task.get("done"):
         return f"{Fore.GREEN}completed{Style.RESET_ALL}"

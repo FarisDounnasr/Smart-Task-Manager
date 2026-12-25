@@ -5,7 +5,7 @@ from colorama import Fore, Style, init
 from recommendation_service import get_recommended_tasks
 from statistics_service import get_statistics
 from storage import load_tasks, save_tasks
-from task_service import display_task, update_recurring_tasks
+from task_service import create_task, display_task, update_recurring_tasks, validate_due_date
 from constants import (
     CATEGORY_NONE,
     DATE_FORMAT,
@@ -251,7 +251,7 @@ def add_task(tasks):
     due_date_str = input("Enter due date (YYYY-MM-DD): ")
 
     try:
-        datetime.strptime(due_date_str, DATE_FORMAT).date()
+        validate_due_date(due_date_str)
     except ValueError:
         print_error("Please enter a valid date in YYYY-MM-DD format.")
         return
@@ -274,17 +274,9 @@ def add_task(tasks):
             else:
                 print_error("Please enter a valid interval. The task will be added without a target interval.")
 
-    task = {
-        "title": title,
-        "done": False,
-        "due_date": due_date_str,
-        "category": category,
-        "is_recurring": is_recurring,
-        "target_interval_days": target_interval_days,
-        "created_date": datetime.today().strftime(DATE_FORMAT),
-        "completed_dates": [],
-        "last_completed_date": None
-    }
+    task = create_task(
+        title, due_date_str, category, is_recurring, target_interval_days
+    )
 
     tasks.append(task)
     save_tasks(tasks)
