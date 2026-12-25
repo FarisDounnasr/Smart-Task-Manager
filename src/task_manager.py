@@ -10,6 +10,7 @@ from task_service import (
     create_task,
     display_task,
     get_active_tasks,
+    remove_task,
     update_recurring_tasks,
     validate_due_date,
 )
@@ -319,12 +320,13 @@ def delete_task(tasks):
     for i, task in enumerate(tasks):
         print(f"{i+1}. {task['title']}")
     index = int(input("Enter task number to delete: ")) - 1
-    if 0 <= index < len(tasks):
-        removed = tasks.pop(index)
+    try:
+        removed = remove_task(tasks, index)
+    except IndexError:
+        print_error("Please enter a valid task number.")
+    else:
         save_tasks(tasks)
         print_success(f"Deleted task: {removed['title']}")
-    else:
-        print_error("Please enter a valid task number.")
 
 
 def main():

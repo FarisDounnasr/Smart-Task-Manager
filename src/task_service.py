@@ -53,6 +53,13 @@ def complete_task(task, *, completed_date=None):
     return True
 
 
+def remove_task(tasks, index):
+    """Remove and return the task at a valid zero-based position."""
+    if not 0 <= index < len(tasks):
+        raise IndexError("Task index out of range")
+    return tasks.pop(index)
+
+
 def get_due_text(task):
     if task.get("done"):
         return f"{Fore.GREEN}completed{Style.RESET_ALL}"

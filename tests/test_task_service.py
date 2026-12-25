@@ -205,3 +205,19 @@ def test_complete_task_without_history_initialises_history(fixed_date, sample_ta
     del sample_task["completed_dates"]
     assert task_service.complete_task(sample_task) is True
     assert sample_task["completed_dates"] == ["2027-01-18"]
+
+
+def test_remove_task_returns_removed_task(sample_tasks):
+    original_tasks = deepcopy(sample_tasks)
+    removed_task = task_service.remove_task(sample_tasks, 1)
+
+    assert removed_task == original_tasks[1]
+    assert sample_tasks == original_tasks[:1] + original_tasks[2:]
+
+
+@pytest.mark.parametrize("index", [-1, 4])
+def test_remove_task_rejects_invalid_index(sample_tasks, index):
+    original_tasks = deepcopy(sample_tasks)
+    with pytest.raises(IndexError):
+        task_service.remove_task(sample_tasks, index)
+    assert sample_tasks == original_tasks
