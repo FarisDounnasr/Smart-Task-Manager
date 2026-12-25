@@ -47,13 +47,14 @@ The project follows a modular architecture, with each module responsible for a s
 src/
 ├── task_manager.py            # CLI interface and application entry point
 ├── task_service.py            # Core task and recurring-task logic
+├── task_display.py            # Terminal-specific formatting and display
 ├── recommendation_service.py  # Rule-based recommendation logic
 ├── statistics_service.py      # Productivity statistics
 ├── storage.py                 # JSON data persistence
 └── constants.py               # Shared constants
 ```
 
-This separation of responsibilities keeps the codebase easier to understand, test, and extend without placing all of the application logic in one file.
+This separation of responsibilities keeps the codebase easier to understand, test, and extend without placing all of the application logic in one file. Core task operations can be called without terminal input, printed output, or persistent storage; the CLI coordinates those operations and saves the results. Application startup loads tasks only when the program is run.
 
 ## Installation
 
@@ -80,6 +81,19 @@ pip install -r requirements.txt
 ```bash
 python src/task_manager.py
 ```
+
+## Automated Testing
+
+Install development dependencies and run the test suite from the repository root:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -v
+```
+
+Tests use artificial task data and isolated temporary storage. See
+[known issues and technical debt](docs/known-issues.md) for tracked limitations,
+including behaviours deliberately reproduced by baseline tests.
 
 ## Usage
 
@@ -113,4 +127,3 @@ The project also reinforced the importance of incremental development, testing c
 ## License
 
 This project is licensed under the MIT License. See the `LICENSE` file for more information.
-

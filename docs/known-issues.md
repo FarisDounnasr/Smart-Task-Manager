@@ -19,8 +19,6 @@ The tests will be updated when the corresponding defects are fixed.
 
 | ID | Issue | Target Stage |
 |---|---|---|
-| TECH-001 | Business logic is coupled with terminal input and output. | 1.3 |
-| TECH-002 | Importing task_manager automatically loads stored task data. | 1.3 |
 | TECH-003 | Tasks do not have permanent unique identifiers. | 1.4 |
 | TECH-004 | Completion history and last completion dates contain overlapping information. | 1.4 |
 | TECH-005 | Input validation is incomplete, including task titles and recurrence intervals. | 1.5 |
@@ -28,6 +26,13 @@ The tests will be updated when the corresponding defects are fixed.
 | TECH-007 | File writes are not atomic, creating a risk of data corruption if interrupted. | 1.6 |
 
 These findings originate from static code review.
+
+## Resolved Architectural Issues
+
+| ID | Resolution | Stage |
+|---|---|---|
+| TECH-001 | Task creation, completion, deletion, search, history retrieval, and sorting now use reusable service functions; terminal rendering is in task_display.py. | 1.3 |
+| TECH-002 | Task loading and terminal initialisation now occur only within main(), rather than at import time. Regression tests cover import isolation and startup. | 1.3 |
 
 ## Functional Limitations
 
@@ -53,7 +58,9 @@ For each issue:
 
 ## Testing Status
 
-The baseline test suite currently contains 51 passing test cases.
+The Stage 1.2 baseline contained 51 passing test cases. The Stage 1.3
+refactoring expanded it to 82 passing test cases, including direct service and
+CLI regression tests.
 
 Passing baseline tests do not indicate that all known defects
 have been resolved or that the application is free of vulnerabilities.

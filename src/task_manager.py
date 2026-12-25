@@ -1,14 +1,22 @@
-from datetime import datetime
-
 from colorama import Fore, Style, init
 
 from recommendation_service import get_recommended_tasks
 from statistics_service import get_statistics
 from storage import load_tasks, save_tasks
-from task_service import display_task, update_recurring_tasks
+from task_display import display_task
+from task_service import (
+    complete_task,
+    create_task,
+    find_matching_tasks,
+    get_active_tasks,
+    get_completion_history,
+    remove_task,
+    sort_tasks,
+    update_recurring_tasks,
+    validate_due_date,
+)
 from constants import (
     CATEGORY_NONE,
-    DATE_FORMAT,
     MENU_OPTION_ADD,
     MENU_OPTION_DELETE,
     MENU_OPTION_DONE,
@@ -21,8 +29,6 @@ from constants import (
     VIEW_MENU_BACK,
     VIEW_MENU_COMPLETION_HISTORY,
 )
-
-init(autoreset=True)
 
 
 def print_header(title):
@@ -44,31 +50,15 @@ def print_labeled_value(label, value, width=24):
     print(f"{label:<{width}}{value}")
 
 
-def get_sort_key(task):
-    if task["done"]:
-        return datetime.max.date()  # push completed tasks to the bottom
-    due_str = task.get("due_date", "")
-
-    if due_str:
-        try:
-            return datetime.strptime(due_str, DATE_FORMAT).date()
-        except ValueError:
-            return datetime.max.date()  # push invalid dates down
-    return datetime.max.date()  # push undated tasks down
-
-
-tasks = load_tasks()
-
-
 def show_menu():
     print_header("Task Manager")
     print(f"{MENU_OPTION_ADD}. Add Task")
     print(f"{MENU_OPTION_VIEW}. View Menu")
     print(f"{MENU_OPTION_DONE}. Mark Task as Done")
     print(f"{MENU_OPTION_DELETE}. Delete Task")
-    print(f"{MENU_OPTION_SEARCH}. Search Tasks by Keyword")  
+    print(f"{MENU_OPTION_SEARCH}. Search Tasks by Keyword")
     print(f"{MENU_OPTION_STATISTICS}. View Statistics")
-    print(f"{MENU_OPTION_EXIT}. Exit") 
+    print(f"{MENU_OPTION_EXIT}. Exit")
 
 
 def choose_category():
@@ -118,7 +108,7 @@ def view_all_tasks(tasks):
         print("No tasks yet.")
         return
 
-    sorted_tasks = sorted(tasks, key=get_sort_key)
+    sorted_tasks = sort_tasks(tasks)
 
     print_header("All Tasks")
 
@@ -129,11 +119,8 @@ def view_all_tasks(tasks):
 def search_tasks(tasks):
     keyword = input("Enter a keyword to search for: ").strip().lower()
 
-    matching_tasks = []
-    for i, task in enumerate(tasks):
-        if keyword in task["title"].lower():
-            matching_tasks.append((i, task))
-        
+    matching_tasks = find_matching_tasks(tasks, keyword)
+
     if not matching_tasks:
         print_header("Search Results")
         print("No tasks found matching that keyword.")
@@ -224,14 +211,9 @@ def view_menu(tasks):
 def view_completion_history(tasks):
     print_header("Completion History")
 
-    has_history = False
+    histories = get_completion_history(tasks)
 
-    for task in tasks:
-        history = task.get("completed_dates", [])
-        if not history:
-            continue
-
-        has_history = True
+    for task, history in histories:
         count = len(history)
 
         title_with_count = f"{task.get('title')} ({count} completion{'s' if count != 1 else ''})"
@@ -243,10 +225,10 @@ def view_completion_history(tasks):
         print(title_with_count)
         print(separator)
 
-        for date in reversed(history):
+        for date in history:
             print(date)
 
-    if not has_history:
+    if not histories:
         print("No completion history")
 
 
@@ -255,7 +237,7 @@ def add_task(tasks):
     due_date_str = input("Enter due date (YYYY-MM-DD): ")
 
     try:
-        datetime.strptime(due_date_str, DATE_FORMAT).date()
+        validate_due_date(due_date_str)
     except ValueError:
         print_error("Please enter a valid date in YYYY-MM-DD format.")
         return
@@ -278,17 +260,9 @@ def add_task(tasks):
             else:
                 print_error("Please enter a valid interval. The task will be added without a target interval.")
 
-    task = {
-        "title": title,
-        "done": False,
-        "due_date": due_date_str,
-        "category": category,
-        "is_recurring": is_recurring,
-        "target_interval_days": target_interval_days,
-        "created_date": datetime.today().strftime(DATE_FORMAT),
-        "completed_dates": [],
-        "last_completed_date": None
-    }
+    task = create_task(
+        title, due_date_str, category, is_recurring, target_interval_days
+    )
 
     tasks.append(task)
     save_tasks(tasks)
@@ -296,11 +270,7 @@ def add_task(tasks):
 
 
 def mark_task_done(tasks):
-    available_tasks = [
-        (i, task)
-        for i, task in enumerate(tasks)
-        if not task.get("done")
-    ]
+    available_tasks = get_active_tasks(tasks)
 
     if not available_tasks:
         print_error("There are no active tasks to complete.")
@@ -313,21 +283,12 @@ def mark_task_done(tasks):
 
     if 0 <= index < len(available_tasks):
         _, task = available_tasks[index]
-        today = datetime.today().strftime(DATE_FORMAT)
-
-        task["done"] = True
-
-        if "completed_dates" not in task:
-            task["completed_dates"] = []
-
-        task["completed_dates"].append(today)
+        complete_task(task)
+        save_tasks(tasks)
 
         if task.get("is_recurring"):
-            task["last_completed_date"] = today
-            save_tasks(tasks)
             print_success("Recurring task marked as completed for now.")
         else:
-            save_tasks(tasks)
             print_success("Task marked as done.")
     else:
         print_error("Please enter a valid task number.")
@@ -337,32 +298,36 @@ def delete_task(tasks):
     for i, task in enumerate(tasks):
         print(f"{i+1}. {task['title']}")
     index = int(input("Enter task number to delete: ")) - 1
-    if 0 <= index < len(tasks):
-        removed = tasks.pop(index)
+    try:
+        removed = remove_task(tasks, index)
+    except IndexError:
+        print_error("Please enter a valid task number.")
+    else:
         save_tasks(tasks)
         print_success(f"Deleted task: {removed['title']}")
-    else:
-        print_error("Please enter a valid task number.")
 
 
 def main():
+    init(autoreset=True)
+    tasks = load_tasks()
+
     if update_recurring_tasks(tasks):
         save_tasks(tasks)
     while True:
         show_menu()
         choice = input("Choose an option(1-7): ")
-        if choice == MENU_OPTION_ADD:  
+        if choice == MENU_OPTION_ADD:
             add_task(tasks)
-            
+
         elif choice == MENU_OPTION_VIEW:
-           view_menu(tasks)
+            view_menu(tasks)
 
         elif choice == MENU_OPTION_DONE:
-           mark_task_done(tasks)
+            mark_task_done(tasks)
 
         elif choice == MENU_OPTION_DELETE:
             delete_task(tasks)
-        
+
         elif choice == MENU_OPTION_SEARCH:
             search_tasks(tasks)
 

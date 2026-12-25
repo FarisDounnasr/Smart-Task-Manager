@@ -1,4 +1,5 @@
 import re
+import runpy
 from copy import deepcopy
 from datetime import datetime
 
@@ -7,14 +8,14 @@ import storage
 
 @pytest.fixture
 def fixed_completion_date(isolated_storage, monkeypatch):
-    import task_manager
+    import task_service
 
     class FixedDatetime(datetime):
         @classmethod
         def today(cls):
             return cls(2027, 1, 18)
 
-    monkeypatch.setattr(task_manager, "datetime", FixedDatetime)
+    monkeypatch.setattr(task_service, "datetime", FixedDatetime)
 
     return "2027-01-18"
 
@@ -206,8 +207,8 @@ def test_search_tasks(isolated_storage, monkeypatch, sample_tasks, capsys):
     assert saved_tasks == tasks  # Ensure the saved tasks remain unchanged
     assert "Found 1 matching task(s):" in clean_output
 
-def test_sort_tasks(isolated_storage, sample_tasks):
-    import task_manager
+def test_sort_tasks(sample_tasks):
+    import task_service
 
     # Arrange
     tasks = sample_tasks
@@ -216,7 +217,7 @@ def test_sort_tasks(isolated_storage, sample_tasks):
     expected_titles = ["Read a book", "Practice coding", "Finish assignment", "Exercise"]
 
     # Act
-    sorted_tasks = sorted(tasks, key=task_manager.get_sort_key)
+    sorted_tasks = task_service.sort_tasks(tasks)
 
     # Assert
     assert len(sorted_tasks) == 4
@@ -244,3 +245,73 @@ def test_non_numeric_task_selection(
 
     assert tasks == original_tasks
     assert storage.load_tasks() == original_tasks
+
+def test_import_does_not_load_tasks_or_initialise_terminal(monkeypatch):
+    def unexpected_startup(*args, **kwargs):
+        pytest.fail("Module import must not perform application startup")
+
+    monkeypatch.setattr(storage, "load_tasks", unexpected_startup)
+    monkeypatch.setattr("colorama.init", unexpected_startup)
+
+    # Execute the module in a fresh namespace, without calling main().
+    runpy.run_module("task_manager", run_name="task_manager_import_test")
+
+
+def test_main_loads_tasks_at_startup(isolated_storage, monkeypatch, sample_task, capsys):
+    import task_manager
+
+    storage.save_tasks([sample_task])
+    responses = iter(["2", "1", "3", "7"])
+    monkeypatch.setattr("builtins.input", lambda _: next(responses))
+    monkeypatch.setattr(task_manager, "init", lambda **kwargs: None)
+
+    task_manager.main()
+
+    output = capsys.readouterr().out
+    assert "Read a book" in output
+    assert "Goodbye!" in output
+    assert storage.load_tasks() == [sample_task]
+
+
+def test_view_completion_history_prints_records_in_reverse_order(sample_tasks, capsys):
+    import task_manager
+
+    task_manager.view_completion_history(sample_tasks)
+    output = capsys.readouterr().out
+
+    assert "Exercise (3 completions)" in output
+    assert "Read a book" not in output
+    assert output.index("2027-01-15") < output.index("2027-01-12")
+    assert output.index("2027-01-12") < output.index("2027-01-10")
+
+
+def test_view_all_tasks_displays_sorted_order(sample_tasks, capsys):
+    import task_manager
+
+    sample_tasks[0], sample_tasks[3] = sample_tasks[3], sample_tasks[0]
+    original_tasks = deepcopy(sample_tasks)
+
+    task_manager.view_all_tasks(sample_tasks)
+    output = capsys.readouterr().out.split("All Tasks", 1)[1]
+    expected_titles = ["Read a book", "Practice coding", "Finish assignment", "Exercise"]
+    positions = [output.index(title) for title in expected_titles]
+
+    assert positions == sorted(positions)
+    assert sample_tasks == original_tasks
+
+
+def test_main_persists_recurring_reactivation(
+    isolated_storage, monkeypatch, sample_tasks, fixed_completion_date
+):
+    import task_manager
+
+    storage.save_tasks(sample_tasks)
+    expected_tasks = deepcopy(sample_tasks)
+    expected_tasks[2]["done"] = False
+
+    monkeypatch.setattr("builtins.input", lambda _: "7")
+    monkeypatch.setattr(task_manager, "init", lambda **kwargs: None)
+
+    task_manager.main()
+
+    assert storage.load_tasks() == expected_tasks
