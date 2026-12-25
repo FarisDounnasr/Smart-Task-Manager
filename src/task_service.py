@@ -60,6 +60,23 @@ def remove_task(tasks, index):
     return tasks.pop(index)
 
 
+def find_matching_tasks(tasks, keyword):
+    """Return case-insensitive title matches with original list positions."""
+    keyword = keyword.strip().lower()
+    return [(index, task) for index, task in enumerate(tasks)
+            if keyword in task["title"].lower()]
+
+
+def get_completion_history(tasks):
+    """Return tasks with completion dates, newest recorded entry first."""
+    histories = []
+    for task in tasks:
+        history = task.get("completed_dates", [])
+        if history:
+            histories.append((task, list(reversed(history))))
+    return histories
+
+
 def get_due_text(task):
     if task.get("done"):
         return f"{Fore.GREEN}completed{Style.RESET_ALL}"

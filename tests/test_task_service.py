@@ -221,3 +221,37 @@ def test_remove_task_rejects_invalid_index(sample_tasks, index):
     with pytest.raises(IndexError):
         task_service.remove_task(sample_tasks, index)
     assert sample_tasks == original_tasks
+
+
+@pytest.mark.parametrize("keyword", ["coding", "CODING", "  coding  "])
+def test_find_matching_tasks_is_case_insensitive(sample_tasks, keyword):
+    original_tasks = deepcopy(sample_tasks)
+    assert task_service.find_matching_tasks(sample_tasks, keyword) == [
+        (3, sample_tasks[3])
+    ]
+    assert sample_tasks == original_tasks
+
+
+def test_find_matching_tasks_with_no_results(sample_tasks):
+    assert task_service.find_matching_tasks(sample_tasks, "unmatched") == []
+
+
+def test_find_matching_tasks_with_empty_keyword(sample_tasks):
+    assert task_service.find_matching_tasks(sample_tasks, "") == list(
+        enumerate(sample_tasks)
+    )
+
+
+def test_get_completion_history_returns_newest_record_first(sample_tasks):
+    original_tasks = deepcopy(sample_tasks)
+    histories = task_service.get_completion_history(sample_tasks)
+
+    assert histories == [
+        (task, list(reversed(task["completed_dates"])))
+        for task in sample_tasks[1:]
+    ]
+    assert sample_tasks == original_tasks
+
+
+def test_get_completion_history_without_completions(sample_task):
+    assert task_service.get_completion_history([sample_task]) == []

@@ -271,3 +271,15 @@ def test_main_loads_tasks_at_startup(isolated_storage, monkeypatch, sample_task,
     assert "Read a book" in output
     assert "Goodbye!" in output
     assert storage.load_tasks() == [sample_task]
+
+
+def test_view_completion_history_prints_records_in_reverse_order(sample_tasks, capsys):
+    import task_manager
+
+    task_manager.view_completion_history(sample_tasks)
+    output = capsys.readouterr().out
+
+    assert "Exercise (3 completions)" in output
+    assert "Read a book" not in output
+    assert output.index("2027-01-15") < output.index("2027-01-12")
+    assert output.index("2027-01-12") < output.index("2027-01-10")

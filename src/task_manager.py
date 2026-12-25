@@ -9,7 +9,9 @@ from task_service import (
     complete_task,
     create_task,
     display_task,
+    find_matching_tasks,
     get_active_tasks,
+    get_completion_history,
     remove_task,
     update_recurring_tasks,
     validate_due_date,
@@ -133,11 +135,8 @@ def view_all_tasks(tasks):
 def search_tasks(tasks):
     keyword = input("Enter a keyword to search for: ").strip().lower()
 
-    matching_tasks = []
-    for i, task in enumerate(tasks):
-        if keyword in task["title"].lower():
-            matching_tasks.append((i, task))
-        
+    matching_tasks = find_matching_tasks(tasks, keyword)
+
     if not matching_tasks:
         print_header("Search Results")
         print("No tasks found matching that keyword.")
@@ -228,14 +227,9 @@ def view_menu(tasks):
 def view_completion_history(tasks):
     print_header("Completion History")
 
-    has_history = False
+    histories = get_completion_history(tasks)
 
-    for task in tasks:
-        history = task.get("completed_dates", [])
-        if not history:
-            continue
-
-        has_history = True
+    for task, history in histories:
         count = len(history)
 
         title_with_count = f"{task.get('title')} ({count} completion{'s' if count != 1 else ''})"
@@ -247,10 +241,10 @@ def view_completion_history(tasks):
         print(title_with_count)
         print(separator)
 
-        for date in reversed(history):
+        for date in history:
             print(date)
 
-    if not has_history:
+    if not histories:
         print("No completion history")
 
 
