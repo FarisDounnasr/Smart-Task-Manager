@@ -267,3 +267,28 @@ def test_sort_tasks_places_undated_and_invalid_due_dates_last(sample_task):
     assert task_service.sort_tasks(tasks) == [
         sample_task, missing_due, completed, invalid_due
     ]
+
+
+def test_service_operations_require_no_interaction_or_storage(monkeypatch, capsys):
+    def unexpected_io(*args, **kwargs):
+        pytest.fail("Business logic must not access the CLI or storage")
+
+    monkeypatch.setattr("builtins.input", unexpected_io)
+    monkeypatch.setattr("storage.load_tasks", unexpected_io)
+    monkeypatch.setattr("storage.save_tasks", unexpected_io)
+
+    task = task_service.create_task(
+        "Read", "2027-01-20", "Personal", False, created_date="2027-01-01"
+    )
+    tasks = [task]
+    assert task_service.find_matching_tasks(tasks, "Read") == [(0, task)]
+    assert task_service.sort_tasks(tasks) == [task]
+    assert task_service.complete_task(task, completed_date="2027-01-18")
+    assert task_service.get_completion_history(tasks) == [
+        (task, ["2027-01-18"])
+    ]
+    assert task_service.remove_task(tasks, 0) == task
+    assert tasks == []
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == ""

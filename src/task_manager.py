@@ -56,9 +56,9 @@ def show_menu():
     print(f"{MENU_OPTION_VIEW}. View Menu")
     print(f"{MENU_OPTION_DONE}. Mark Task as Done")
     print(f"{MENU_OPTION_DELETE}. Delete Task")
-    print(f"{MENU_OPTION_SEARCH}. Search Tasks by Keyword")  
+    print(f"{MENU_OPTION_SEARCH}. Search Tasks by Keyword")
     print(f"{MENU_OPTION_STATISTICS}. View Statistics")
-    print(f"{MENU_OPTION_EXIT}. Exit") 
+    print(f"{MENU_OPTION_EXIT}. Exit")
 
 
 def choose_category():
@@ -316,18 +316,18 @@ def main():
     while True:
         show_menu()
         choice = input("Choose an option(1-7): ")
-        if choice == MENU_OPTION_ADD:  
+        if choice == MENU_OPTION_ADD:
             add_task(tasks)
-            
+
         elif choice == MENU_OPTION_VIEW:
-           view_menu(tasks)
+            view_menu(tasks)
 
         elif choice == MENU_OPTION_DONE:
-           mark_task_done(tasks)
+            mark_task_done(tasks)
 
         elif choice == MENU_OPTION_DELETE:
             delete_task(tasks)
-        
+
         elif choice == MENU_OPTION_SEARCH:
             search_tasks(tasks)
 

@@ -2,6 +2,7 @@ from datetime import datetime
 
 from constants import DATE_FORMAT
 
+
 def validate_due_date(due_date):
     """Raise ValueError if the due date cannot be parsed."""
     datetime.strptime(due_date, DATE_FORMAT).date()
@@ -31,8 +32,9 @@ def create_task(
 
 def get_active_tasks(tasks):
     """Return active tasks paired with their original list positions."""
-    return [(index, task) for index, task in enumerate(tasks)
-            if not task.get("done")]
+    return [
+        (index, task) for index, task in enumerate(tasks) if not task.get("done")
+    ]
 
 
 def complete_task(task, *, completed_date=None):
@@ -61,8 +63,10 @@ def remove_task(tasks, index):
 def find_matching_tasks(tasks, keyword):
     """Return case-insensitive title matches with original list positions."""
     keyword = keyword.strip().lower()
-    return [(index, task) for index, task in enumerate(tasks)
-            if keyword in task["title"].lower()]
+    return [
+        (index, task) for index, task in enumerate(tasks)
+        if keyword in task["title"].lower()
+    ]
 
 
 def get_completion_history(tasks):

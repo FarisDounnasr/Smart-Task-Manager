@@ -35,6 +35,7 @@ def get_due_text(task):
     except ValueError:
         return "invalid date"
 
+
 def get_status_text(task):
     if task["done"]:
         return f"{Fore.GREEN}✅{Style.RESET_ALL}"

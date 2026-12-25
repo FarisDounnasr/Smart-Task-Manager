@@ -298,3 +298,20 @@ def test_view_all_tasks_displays_sorted_order(sample_tasks, capsys):
 
     assert positions == sorted(positions)
     assert sample_tasks == original_tasks
+
+
+def test_main_persists_recurring_reactivation(
+    isolated_storage, monkeypatch, sample_tasks, fixed_completion_date
+):
+    import task_manager
+
+    storage.save_tasks(sample_tasks)
+    expected_tasks = deepcopy(sample_tasks)
+    expected_tasks[2]["done"] = False
+
+    monkeypatch.setattr("builtins.input", lambda _: "7")
+    monkeypatch.setattr(task_manager, "init", lambda **kwargs: None)
+
+    task_manager.main()
+
+    assert storage.load_tasks() == expected_tasks
