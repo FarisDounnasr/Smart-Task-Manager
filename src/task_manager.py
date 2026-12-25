@@ -22,8 +22,6 @@ from constants import (
     VIEW_MENU_COMPLETION_HISTORY,
 )
 
-init(autoreset=True)
-
 
 def print_header(title):
     border = "=" * max(len(title) + 4, 24)
@@ -56,8 +54,6 @@ def get_sort_key(task):
             return datetime.max.date()  # push invalid dates down
     return datetime.max.date()  # push undated tasks down
 
-
-tasks = load_tasks()
 
 
 def show_menu():
@@ -346,6 +342,9 @@ def delete_task(tasks):
 
 
 def main():
+    init(autoreset=True)
+    tasks = load_tasks()
+
     if update_recurring_tasks(tasks):
         save_tasks(tasks)
     while True:

@@ -1,4 +1,5 @@
 import re
+import runpy
 from copy import deepcopy
 from datetime import datetime
 
@@ -244,3 +245,29 @@ def test_non_numeric_task_selection(
 
     assert tasks == original_tasks
     assert storage.load_tasks() == original_tasks
+
+def test_import_does_not_load_tasks_or_initialise_terminal(monkeypatch):
+    def unexpected_startup(*args, **kwargs):
+        pytest.fail("Module import must not perform application startup")
+
+    monkeypatch.setattr(storage, "load_tasks", unexpected_startup)
+    monkeypatch.setattr("colorama.init", unexpected_startup)
+
+    # Execute the module in a fresh namespace, without calling main().
+    runpy.run_module("task_manager", run_name="task_manager_import_test")
+
+
+def test_main_loads_tasks_at_startup(isolated_storage, monkeypatch, sample_task, capsys):
+    import task_manager
+
+    storage.save_tasks([sample_task])
+    responses = iter(["2", "1", "3", "7"])
+    monkeypatch.setattr("builtins.input", lambda _: next(responses))
+    monkeypatch.setattr(task_manager, "init", lambda **kwargs: None)
+
+    task_manager.main()
+
+    output = capsys.readouterr().out
+    assert "Read a book" in output
+    assert "Goodbye!" in output
+    assert storage.load_tasks() == [sample_task]
