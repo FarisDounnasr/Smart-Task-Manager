@@ -1,24 +1,22 @@
-from datetime import datetime
-
 from colorama import Fore, Style, init
 
 from recommendation_service import get_recommended_tasks
 from statistics_service import get_statistics
 from storage import load_tasks, save_tasks
+from task_display import display_task
 from task_service import (
     complete_task,
     create_task,
-    display_task,
     find_matching_tasks,
     get_active_tasks,
     get_completion_history,
     remove_task,
+    sort_tasks,
     update_recurring_tasks,
     validate_due_date,
 )
 from constants import (
     CATEGORY_NONE,
-    DATE_FORMAT,
     MENU_OPTION_ADD,
     MENU_OPTION_DELETE,
     MENU_OPTION_DONE,
@@ -50,20 +48,6 @@ def print_error(message):
 
 def print_labeled_value(label, value, width=24):
     print(f"{label:<{width}}{value}")
-
-
-def get_sort_key(task):
-    if task["done"]:
-        return datetime.max.date()  # push completed tasks to the bottom
-    due_str = task.get("due_date", "")
-
-    if due_str:
-        try:
-            return datetime.strptime(due_str, DATE_FORMAT).date()
-        except ValueError:
-            return datetime.max.date()  # push invalid dates down
-    return datetime.max.date()  # push undated tasks down
-
 
 
 def show_menu():
@@ -124,7 +108,7 @@ def view_all_tasks(tasks):
         print("No tasks yet.")
         return
 
-    sorted_tasks = sorted(tasks, key=get_sort_key)
+    sorted_tasks = sort_tasks(tasks)
 
     print_header("All Tasks")
 

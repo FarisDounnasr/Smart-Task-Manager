@@ -207,8 +207,8 @@ def test_search_tasks(isolated_storage, monkeypatch, sample_tasks, capsys):
     assert saved_tasks == tasks  # Ensure the saved tasks remain unchanged
     assert "Found 1 matching task(s):" in clean_output
 
-def test_sort_tasks(isolated_storage, sample_tasks):
-    import task_manager
+def test_sort_tasks(sample_tasks):
+    import task_service
 
     # Arrange
     tasks = sample_tasks
@@ -217,7 +217,7 @@ def test_sort_tasks(isolated_storage, sample_tasks):
     expected_titles = ["Read a book", "Practice coding", "Finish assignment", "Exercise"]
 
     # Act
-    sorted_tasks = sorted(tasks, key=task_manager.get_sort_key)
+    sorted_tasks = task_service.sort_tasks(tasks)
 
     # Assert
     assert len(sorted_tasks) == 4
@@ -283,3 +283,18 @@ def test_view_completion_history_prints_records_in_reverse_order(sample_tasks, c
     assert "Read a book" not in output
     assert output.index("2027-01-15") < output.index("2027-01-12")
     assert output.index("2027-01-12") < output.index("2027-01-10")
+
+
+def test_view_all_tasks_displays_sorted_order(sample_tasks, capsys):
+    import task_manager
+
+    sample_tasks[0], sample_tasks[3] = sample_tasks[3], sample_tasks[0]
+    original_tasks = deepcopy(sample_tasks)
+
+    task_manager.view_all_tasks(sample_tasks)
+    output = capsys.readouterr().out.split("All Tasks", 1)[1]
+    expected_titles = ["Read a book", "Practice coding", "Finish assignment", "Exercise"]
+    positions = [output.index(title) for title in expected_titles]
+
+    assert positions == sorted(positions)
+    assert sample_tasks == original_tasks

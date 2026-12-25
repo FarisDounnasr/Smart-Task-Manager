@@ -255,3 +255,15 @@ def test_get_completion_history_returns_newest_record_first(sample_tasks):
 
 def test_get_completion_history_without_completions(sample_task):
     assert task_service.get_completion_history([sample_task]) == []
+
+
+def test_sort_tasks_places_undated_and_invalid_due_dates_last(sample_task):
+    missing_due = {**sample_task, "title": "Undated"}
+    del missing_due["due_date"]
+    invalid_due = {**sample_task, "title": "Invalid", "due_date": "not-a-date"}
+    completed = {**sample_task, "title": "Completed", "done": True}
+    tasks = [missing_due, completed, invalid_due, sample_task]
+
+    assert task_service.sort_tasks(tasks) == [
+        sample_task, missing_due, completed, invalid_due
+    ]
