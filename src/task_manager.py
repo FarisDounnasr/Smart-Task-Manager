@@ -5,7 +5,14 @@ from colorama import Fore, Style, init
 from recommendation_service import get_recommended_tasks
 from statistics_service import get_statistics
 from storage import load_tasks, save_tasks
-from task_service import create_task, display_task, update_recurring_tasks, validate_due_date
+from task_service import (
+    complete_task,
+    create_task,
+    display_task,
+    get_active_tasks,
+    update_recurring_tasks,
+    validate_due_date,
+)
 from constants import (
     CATEGORY_NONE,
     DATE_FORMAT,
@@ -284,11 +291,7 @@ def add_task(tasks):
 
 
 def mark_task_done(tasks):
-    available_tasks = [
-        (i, task)
-        for i, task in enumerate(tasks)
-        if not task.get("done")
-    ]
+    available_tasks = get_active_tasks(tasks)
 
     if not available_tasks:
         print_error("There are no active tasks to complete.")
@@ -301,21 +304,12 @@ def mark_task_done(tasks):
 
     if 0 <= index < len(available_tasks):
         _, task = available_tasks[index]
-        today = datetime.today().strftime(DATE_FORMAT)
-
-        task["done"] = True
-
-        if "completed_dates" not in task:
-            task["completed_dates"] = []
-
-        task["completed_dates"].append(today)
+        complete_task(task)
+        save_tasks(tasks)
 
         if task.get("is_recurring"):
-            task["last_completed_date"] = today
-            save_tasks(tasks)
             print_success("Recurring task marked as completed for now.")
         else:
-            save_tasks(tasks)
             print_success("Task marked as done.")
     else:
         print_error("Please enter a valid task number.")

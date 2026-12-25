@@ -8,14 +8,14 @@ import storage
 
 @pytest.fixture
 def fixed_completion_date(isolated_storage, monkeypatch):
-    import task_manager
+    import task_service
 
     class FixedDatetime(datetime):
         @classmethod
         def today(cls):
             return cls(2027, 1, 18)
 
-    monkeypatch.setattr(task_manager, "datetime", FixedDatetime)
+    monkeypatch.setattr(task_service, "datetime", FixedDatetime)
 
     return "2027-01-18"
 

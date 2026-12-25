@@ -164,3 +164,44 @@ def test_create_task_constructs_independent_task_data(
 def test_create_task_rejects_invalid_date():
     with pytest.raises(ValueError):
         task_service.create_task("Read", "2027-02-30", "Personal", False)
+
+
+def test_get_active_tasks_preserves_original_indices(sample_tasks):
+    original_tasks = deepcopy(sample_tasks)
+    assert task_service.get_active_tasks(sample_tasks) == [
+        (0, sample_tasks[0]), (3, sample_tasks[3])
+    ]
+    assert sample_tasks == original_tasks
+
+
+def test_complete_one_time_task(fixed_date, sample_task):
+    expected_task = deepcopy(sample_task)
+    expected_task["done"] = True
+    expected_task["completed_dates"] = ["2027-01-18"]
+
+    assert task_service.complete_task(sample_task) is True
+    assert sample_task == expected_task
+
+
+def test_complete_recurring_task(fixed_date, sample_tasks):
+    task = sample_tasks[3]
+    expected_task = deepcopy(task)
+    expected_task["done"] = True
+    expected_task["completed_dates"].append("2027-01-18")
+    expected_task["last_completed_date"] = "2027-01-18"
+
+    assert task_service.complete_task(task) is True
+    assert task == expected_task
+
+
+def test_complete_already_done_task_does_not_duplicate_history(sample_tasks):
+    task = sample_tasks[2]
+    original_task = deepcopy(task)
+    assert task_service.complete_task(task) is False
+    assert task == original_task
+
+
+def test_complete_task_without_history_initialises_history(fixed_date, sample_task):
+    del sample_task["completed_dates"]
+    assert task_service.complete_task(sample_task) is True
+    assert sample_task["completed_dates"] == ["2027-01-18"]

@@ -31,6 +31,28 @@ def create_task(
     }
 
 
+def get_active_tasks(tasks):
+    """Return active tasks paired with their original list positions."""
+    return [(index, task) for index, task in enumerate(tasks)
+            if not task.get("done")]
+
+
+def complete_task(task, *, completed_date=None):
+    """Record a completion; return False if the task is already completed."""
+    if task.get("done"):
+        return False
+
+    if completed_date is None:
+        completed_date = datetime.today().strftime(DATE_FORMAT)
+
+    task["done"] = True
+    task.setdefault("completed_dates", []).append(completed_date)
+    if task.get("is_recurring"):
+        task["last_completed_date"] = completed_date
+
+    return True
+
+
 def get_due_text(task):
     if task.get("done"):
         return f"{Fore.GREEN}completed{Style.RESET_ALL}"
